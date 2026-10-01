@@ -19,7 +19,9 @@ export class LyricsManager {
     private artworkCache: Map<string, string> = new Map();
 
     constructor(cacheDir?: string) {
-        this.cacheDir = cacheDir || path.join(process.cwd(), "cache");
+        const exeDir = path.dirname(process.execPath);
+        const candidateCache = path.join(exeDir, "cache");
+        this.cacheDir = cacheDir || (fs.existsSync(candidateCache) ? candidateCache : path.join(process.cwd(), "cache"));
         if (!fs.existsSync(this.cacheDir)) {
             try { fs.mkdirSync(this.cacheDir, { recursive: true }); } catch {}
         }
