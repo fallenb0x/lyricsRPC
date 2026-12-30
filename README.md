@@ -1,61 +1,50 @@
 <p align="center">
-  <img src="preview.png" alt="LyricsRPC Preview" width="850">
+  <img src="preview.png" alt="LyricsRPC" width="850">
 </p>
 
----
-
 # LyricsRPC
-Lekka aplikacja na Windows (Rust + Tauri 2), która odczytuje odtwarzanie ze Spotify przez systemowe Windows SMTC i pokazuje zsynchronizowane teksty piosenek na Twoim profilu Discord — **bez wtyczek i modyfikowania Spotify**.
+Desktopowa aplikacja na Windows napisana w Ruście (Tauri 2). Odczytuje odtwarzanie ze Spotify przez systemowe Windows SMTC i pokazuje aktualny tekst na Twoim profilu Discord — bez wtyczek i modyfikowania klientów.
 
-## Funkcje
-- **Teksty na żywo** — wyświetla aktualną linijkę na profilu Discord (dłuższe lub szybsze fragmenty automatycznie układają się w dwie linie pod sobą).
-- **Mini Player i Overlay** — pływająca pigułka always-on-top oraz przezroczyste napisy click-through nad grami.
-- **Wygodna aplikacja i WebUI** — płynny widok całego tekstu, historia, statystyki, kreator startowy oraz lokalny panel pod **[http://localhost:8999](http://localhost:8999)**.
-- **Okładka lub własna grafika** — dokładna okładka ze Spotify w aplikacji, okładka w Discordzie lub własny obrazek/GIF z internetu.
-- **Poprawki tekstu i czasu** — ręczne wyszukiwanie i przypinanie tekstu z LRCLIB oraz offset czasowy (`±5 s`).
-- **Przydatne dodatki** — Sleep Timer, czarna lista utworów, status pauzy i globalne skróty klawiszowe (domyślnie wyłączone).
-- **Lekki dla Twojego PC** — działa cicho w trayu, zużywa mało RAM i CPU, a instalator nie wymaga uprawnień administratora.
+## Co potrafi
+- **Tekst na Discordzie** — synchronizuje linijki na żywo, automatycznie łączy szybsze fragmenty pod limity Discorda i układa je w dwóch wierszach pod sobą.
+- **Płynne okno główne** — przewijany cały tekst z rozmyciem i animowanymi kropkami w przerwach (albo tryb 1 wersu), motyw ciemny/jasny, kolory z okładki i sterowanie odtwarzaniem.
+- **Mini Player i Overlay** — kompaktowa pigułka zawsze na wierzchu (z blokadą pozycji) oraz przezroczyste napisy click-through nad grami.
+- **Okładki i dopasowanie tekstu** — miniatura ze Spotify w aplikacji, wyszukiwanie okładek lub własny link dla Discorda, ręczny wybór tekstu z LRCLIB i offset czasu (±5 s).
+- **Historia i dodatki** — lokalna historia z eksportem `.lrc`/`.txt`, statystyki, Sleep Timer, czarna lista utworów, status pauzy i opcjonalne skróty klawiszowe (domyślnie wyłączone).
+- **Działa cicho w tle** — ikona w trayu, opcjonalny autostart z Windows i kreator pierwszego uruchomienia.
 
 ## Wymagania
-- **Windows 10/11** (64-bit)
-- **Spotify** w wersji desktopowej (ze strony spotify.com)
-- **Discord** w wersji desktopowej (ze strony discord.com, nie w przeglądarce)
-- **Microsoft Edge WebView2** (instalator doinstaluje go automatycznie, jeśli go brakuje)
-- **więcej niż 10 IQ, żeby tego używać.** (opcjonalnie)
+- Windows 10/11 (64-bit)
+- Desktopowy Spotify i desktopowy Discord (nie w przeglądarce)
+- WebView2 *(instalator doinstaluje go sam, jeśli go brakuje)*
 
 ## Instalacja
-1. **Pobierz** najnowszy instalator `LyricsRPC_2.0.0_x64-setup.exe` z zakładki **Releases** (lub wersję portable `LyricsRPC.exe`).
-2. Uruchom instalator *(przy ostrzeżeniu SmartScreen kliknij „Więcej informacji” → „Uruchom mimo to”)*.
-3. Przy pierwszym uruchomieniu przejdź krótki kreator konfiguracji (m.in. wpisz własne `clientId` z Discord Developer Portal).
-4. Odtwórz dowolny utwór na Spotify — tekst pojawi się w aplikacji i na profilu Discorda.
+1. Pobierz `LyricsRPC_2.0.0_x64-setup.exe` z zakładki **Releases** (albo portable `LyricsRPC.exe`).
+2. Odpal instalator *(nie wymaga uprawnień administratora; przy komunikacie SmartScreen kliknij „Więcej informacji” → „Uruchom mimo to”)*.
+3. Przejdź krótki kreator przy pierwszym uruchomieniu (m.in. wpisanie `clientId` z Discord Developer Portal).
+4. Włącz dowolny kawałek na Spotify.
 
-## Zmiana wyglądu
-Format statusu i wszystkie opcje zmieniasz w:
-- aplikacji — zakładka **Ustawienia**
-- przeglądarce — **[http://localhost:8999](http://localhost:8999)**
+## Konfiguracja
+Wszystkie opcje (3 linie statusu, wygląd, okładki, offset, Overlay, Mini Player, autostart i diagnostyka) ustawiasz bezpośrednio w oknie aplikacji, w zakładce **Ustawienia**.
 
-### Dostępne zmienne:
+**Zmienne do szablonu statusu:**
 - `{song_name}` — tytuł utworu
-- `{song_author}` — nazwa wykonawcy
-- `{album}` — nazwa albumu
+- `{song_author}` — wykonawca
+- `{album}` — album
 - `{lyrics}` — aktualny tekst
 - `{lyric_1}` — pierwszy wers
 
-## Odinstalowywanie
-Aby usunąć aplikację, wpisy autostartu, skróty i dane użytkownika:
-- **Ustawienia Windows → Aplikacje → Zainstalowane aplikacje → LyricsRPC** *(albo `uninstall.exe /S /DELETEAPPDATA`)*.
+Plik ustawień zapisuje się w `%APPDATA%\com.fallenb0x.lyricsrpc\settings.json` (w wersji portable: obok `LyricsRPC.exe`).
 
-## FAQ
+## Usuwanie
+Przez **Ustawienia Windows → Aplikacje → Zainstalowane aplikacje → LyricsRPC** lub poleceniem `uninstall.exe /S /DELETEAPPDATA` — usuwa też wpisy autostartu i zapisane dane.
 
-**1. Co jeśli nie wykrywa Spotify?**
-- Upewnij się, że używasz desktopowej aplikacji Spotify i że utwór aktualnie gra. LyricsRPC korzysta z systemowego Windows SMTC i nie wymaga żadnych wtyczek.
+## Krótkie FAQ
+**Discord nie pokazuje statusu.**
+Sprawdź, czy działa desktopowa wersja Discorda, masz włączone pokazywanie aktywności i poprawne `clientId` w Ustawieniach.
 
-**2. Co jeśli status nie pokazuje się na Discordzie?**
-- Sprawdź, czy działa desktopowy Discord (nie w przeglądarce), czy masz włączone pokazywanie aktywności w ustawieniach Discorda i poprawne `clientId` w Ustawieniach aplikacji.
+**Spotify nie jest wykrywany.**
+Odpal desktopowe Spotify i puść utwór — aplikacja pobiera dane prosto z systemowego SMTC.
 
-**3. Tekst się spóźnia albo nie pasuje do utworu?**
-- Ustaw przesunięcie czasu (offset `±5 s`) albo wyszukaj i przypnij inną wersję tekstu w LRCLIB z poziomu aplikacji.
-
-**4. Gdzie zapisywane są ustawienia?**
-- W wersji zainstalowanej: `%APPDATA%\com.fallenb0x.lyricsrpc\settings.json`.
-- W wersji portable: obok pliku `LyricsRPC.exe`.
+**Tekst się rozjeżdża albo nie pasuje.**
+Przesuń timing offsetem (±5 s) lub wyszukaj i przypnij inną wersję tekstu z LRCLIB.
