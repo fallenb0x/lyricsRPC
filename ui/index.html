@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LyricsRPC</title>
+  <link rel="icon" href="/logo.png" type="image/png" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="backdrop" aria-hidden="true">
+    <div id="backdrop-img"></div>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="backdrop-scrim"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/logo.png" alt="LyricsRPC" class="brand-logo" />
+        <div>
+          <div class="brand-title">LyricsRPC</div>
+          <div class="brand-sub">Spotify SMTC · Discord IPC</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-btn active" data-tab="player" role="tab">Odtwarzacz &amp; Tekst</button>
+        <button class="nav-btn" data-tab="history" role="tab">Historia</button>
+        <button class="nav-btn" data-tab="stats" role="tab">Statystyki</button>
+        <button class="nav-btn" data-tab="settings" role="tab">Ustawienia</button>
+      </nav>
+
+      <div class="status-chips">
+        <span class="chip" id="chip-discord" title="Status połączenia z Discordem">
+          <i class="dot"></i><span>Discord</span>
+        </span>
+        <span class="chip" id="chip-spotify" title="Status odtwarzacza Spotify (SMTC)">
+          <i class="dot"></i><span>Spotify</span>
+        </span>
+        <span class="chip budget" id="chip-budget" title="Wykorzystane aktualizacje w oknie 20 s">
+          0/5
+        </span>
+      </div>
+    </header>
+
+    <main class="main-area">
+      <section class="tab-panel active" id="tab-player">
+        <div class="player-grid">
+          <aside class="now-card glass">
+            <div class="cover-wrap" id="cover-wrap">
+              <img id="cover-img" alt="Okładka albumu" />
+              <div class="cover-placeholder">♪</div>
+            </div>
+            <div class="now-meta">
+              <h1 id="now-title">Brak odtwarzania</h1>
+              <div class="now-artist" id="now-artist">Uruchom Spotify, aby rozpocząć</div>
+              <div class="now-album" id="now-album"></div>
+            </div>
+            <div class="now-badges">
+              <span class="badge" id="badge-source">brak</span>
+              <span class="badge pinned hidden" id="badge-pinned">📌 Przypięty</span>
+            </div>
+            <div class="now-actions">
+              <button class="btn secondary" id="btn-open-search">Szukaj w LRCLIB</button>
+              <button class="btn ghost hidden" id="btn-unpin">Odepnij</button>
+              <div class="btn-row">
+                <button class="btn ghost sm" id="btn-export-lrc">Eksport .lrc</button>
+                <button class="btn ghost sm" id="btn-export-txt">Eksport .txt</button>
+              </div>
+            </div>
+            <div class="discord-preview">
+              <div class="dp-label">Na Discordzie</div>
+              <div class="dp-text" id="discord-lyric">—</div>
+            </div>
+          </aside>
+
+          <div class="lyrics-card glass">
+            <div class="lyrics-header">
+              <span class="lh-title">Tekst na żywo</span>
+              <div class="segmented" role="group" aria-label="Tryb widoku tekstu">
+                <button class="seg-btn active" id="mode-full">Pełny tekst</button>
+                <button class="seg-btn" id="mode-compact">1 wers</button>
+              </div>
+            </div>
+            <div id="lyrics-sheet-container" class="lyrics-sheet-host"></div>
+            <div id="compact-lyric-box" class="compact-lyric hidden">
+              <div id="compact-lyric-text">♪ Czekam na odtworzenie utworu...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-history">
+        <div class="panel-card glass">
+          <div class="panel-head">
+            <h2>Historia odtwarzania</h2>
+            <div class="panel-controls">
+              <input type="search" id="history-search" placeholder="Szukaj po tytule, artyście lub tekście..." />
+              <button class="btn secondary sm" id="btn-history-refresh">Odśwież</button>
+            </div>
+          </div>
+          <div class="muted-note">Utwory zapisywane są lokalnie w SQLite po minimum 20 s słuchania.</div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-stats">
+        <div class="stats-kpis">
+          <div class="kpi glass"><div class="kpi-val" id="stat-time">0m</div><div class="kpi-lbl">Czas słuchania</div></div>
+          <div class="kpi glass"><div class="kpi-val" id="stat-plays">0</div><div class="kpi-lbl">Odtworzeń</div></div>
+          <div class="kpi glass"><div class="kpi-val" id="stat-tracks">0</div><div class="kpi-lbl">Unikalnych utworów</div></div>
+          <div class="kpi glass"><div class="kpi-val" id="stat-artists">0</div><div class="kpi-lbl">Unikalnych artystów</div></div>
+        </div>
+        <div class="stats-grid">
+          <div class="panel-card glass">
+            <h3>Top artyści</h3>
+            <div id="top-artists" class="top-list"></div>
+          </div>
+          <div class="panel-card glass">
+            <h3>Top utwory</h3>
+            <div id="top-tracks" class="top-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-settings">
+        <div class="settings-banner glass hidden" id="wizard-banner">
+          <span>Wykryto zmigrowane ustawienia z poprzedniej wersji. Możesz przejść krótki kreator, aby sprawdzić nowe opcje (okładki SMTC, Mini Player, Overlay, skróty).</span>
+          <div class="btn-row">
+            <button class="btn primary sm" id="btn-banner-wizard">Otwórz kreator</button>
+            <button class="btn ghost sm" id="btn-banner-dismiss">Zamknij</button>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="panel-card glass">
+            <h3>Discord Rich Presence</h3>
+            <label class="toggle-row">
+              <span>Włącz status na Discordzie</span>
+              <input type="checkbox" id="cfg-enabled" />
+            </label>
+            <label class="field">
+              <span>Discord Application Client ID</span>
+              <input type="text" id="cfg-client-id" placeholder="np. 123456789012345678" />
+            </label>
+            <div class="two-col">
+              <label class="toggle-row">
+                <span>Pokaż czas trwania</span>
+                <input type="checkbox" id="cfg-timestamps" />
+              </label>
+              <label class="toggle-row">
+                <span>Pokaż okładkę</span>
+                <input type="checkbox" id="cfg-album-art" />
+              </label>
+            </div>
+            <label class="toggle-row">
+              <span>Pokaż „⏸ Paused” zamiast czyścić status</span>
+              <input type="checkbox" id="cfg-paused-status" />
+            </label>
+            <label class="field">
+              <span>Własny obrazek (URL / klucz assetu)</span>
+              <input type="text" id="cfg-custom-image" placeholder="Opcjonalny URL lub nazwa assetu" />
+            </label>
+            <div class="panel-head">
+              <h4>Zawartość statusu Discorda</h4>
+              <button type="button" class="btn ghost sm" id="btn-reset-discord-fmt">Przywróć domyślne</button>
+            </div>
+            <label class="field">
+              <span>Linia 1 (nagłówek „Słucha …”, <code>name</code>)</span>
+              <input type="text" id="cfg-fmt-name" placeholder="{song_name} — {lyrics}" />
+            </label>
+            <label class="field">
+              <span>Linia 2 (pogrubiona, <code>details</code>)</span>
+              <input type="text" id="cfg-fmt-details" placeholder="{song_name} — {song_author}" />
+            </label>
+            <label class="field">
+              <span>Linia 3 (tekst piosenki)</span>
+              <input type="text" id="cfg-fmt-state" placeholder="{lyrics}" />
+            </label>
+            <label class="field">
+              <span>Tekst w przerwach instrumentalnych</span>
+              <input type="text" id="cfg-instrumental" placeholder="♪ • • • ♪" />
+            </label>
+            <div class="var-chips" data-scope="cfg">
+              <button type="button" class="var-chip" data-tok="{song_name}"><code>{song_name}</code><span>tytuł</span></button>
+              <button type="button" class="var-chip" data-tok="{song_author}"><code>{song_author}</code><span>wykonawca</span></button>
+              <button type="button" class="var-chip" data-tok="{album}"><code>{album}</code><span>album</span></button>
+              <button type="button" class="var-chip" data-tok="{lyrics}"><code>{lyrics}</code><span>tekst</span></button>
+              <button type="button" class="var-chip" data-tok="{lyric_1}"><code>{lyric_1}</code><span>1. wers</span></button>
+            </div>
+            <div class="muted-note">Dłuższy tekst automatycznie dzieli się na dwie linie.</div>
+            <div class="discord-mock-wrap">
+              <div class="panel-head">
+                <span class="muted-note"><b>Podgląd karty</b></span>
+                <div class="segmented" id="preview-count-btns">
+                  <button type="button" class="seg-btn" data-cnt="1">1 wers</button>
+                  <button type="button" class="seg-btn active" data-cnt="2">2 wersy</button>
+                </div>
+              </div>
+              <div class="discord-card-mock" id="discord-card-preview">
+                <div class="dcm-head" id="dcm-name"></div>
+                <div class="dcm-details" id="dcm-details"></div>
+                <div class="dcm-state" id="dcm-state"></div>
+                <div class="dcm-large-text" id="dcm-large-text"></div>
+              </div>
+            </div>
+            <label class="field">
+              <span>Blacklist (1 wpis na linię: tytuł lub artysta)</span>
+              <textarea id="cfg-blacklist" rows="3" placeholder="np. Podcast&#10;Prywatny utwór"></textarea>
+            </label>
+            <button class="btn primary" id="btn-save-discord">Zapisz Discord RPC</button>
+          </div>
+
+          <div class="panel-card glass">
+            <h3>Mini Player i Nakładka (Overlay)</h3>
+            <h4>Mini Player</h4>
+            <label class="toggle-row">
+              <span>Włącz Mini Player</span>
+              <input type="checkbox" id="mini-enabled" />
+            </label>
+            <label class="toggle-row">
+              <span>Zablokuj pozycję (bez przeciągania)</span>
+              <input type="checkbox" id="mini-locked" />
+            </label>
+            <label class="toggle-row">
+              <span>Przygasaj gdy kursor jest poza oknem</span>
+              <input type="checkbox" id="mini-fade" />
+            </label>
+            <hr class="sep" />
+            <h4>Desktop Lyrics Overlay</h4>
+            <label class="toggle-row">
+              <span>Włącz nakładkę z tekstem</span>
+              <input type="checkbox" id="ov-enabled" />
+            </label>
+            <label class="toggle-row">
+              <span>Zablokowany (click-through dla gier)</span>
+              <input type="checkbox" id="ov-locked" />
+            </label>
+            <label class="toggle-row">
+              <span>Pokaż następny wers</span>
+              <input type="checkbox" id="ov-next" />
+            </label>
+            <label class="field">
+              <span>Rozmiar czcionki: <b id="ov-size-lbl">30 px</b></span>
+              <input type="range" id="ov-size" min="16" max="72" step="1" />
+            </label>
+            <label class="field">
+              <span>Przezroczystość: <b id="ov-opacity-lbl">100%</b></span>
+              <input type="range" id="ov-opacity" min="20" max="100" step="5" />
+            </label>
+            <label class="field">
+              <span>Wyrównanie tekstu</span>
+              <select id="ov-align">
+                <option value="left">Do lewej</option>
+                <option value="center">Wyśrodkowany</option>
+                <option value="right">Do prawej</option>
+              </select>
+            </label>
+            <div class="muted-note">Gdy Overlay jest odblokowany: przeciągaj myszą, kręć kółkiem aby zmienić rozmiar, kliknij dwukrotnie aby zablokować.</div>
+          </div>
+
+          <div class="panel-card glass">
+            <h3>Wygląd i wydajność</h3>
+            <div class="two-col">
+              <label class="field">
+                <span>Motyw</span>
+                <select id="ui-theme">
+                  <option value="dark">Ciemny</option>
+                  <option value="light">Jasny</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Kolor akcentu</span>
+                <input type="color" id="ui-accent" value="#1db954" />
+              </label>
+            </div>
+            <label class="toggle-row">
+              <span>Dynamiczne barwy z okładki albumu</span>
+              <input type="checkbox" id="ui-tint" />
+            </label>
+            <div class="two-col">
+              <label class="field">
+                <span>Czcionka (opcjonalnie)</span>
+                <input type="text" id="ui-font" placeholder="np. Inter, Segoe UI" />
+              </label>
+              <label class="field">
+                <span>Wydajność animacji</span>
+                <select id="ui-perf">
+                  <option value="auto">Auto</option>
+                  <option value="smooth">Smooth (pełne)</option>
+                  <option value="fast">Fast (oszczędne)</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span>Rozmiar tekstu w oknie: <b id="ui-boost-lbl">0 px</b></span>
+              <input type="range" id="ui-boost" min="-4" max="12" step="1" />
+            </label>
+            <hr class="sep" />
+            <h3>Synchronizacja tekstu (±5 s)</h3>
+            <label class="field">
+              <span>Globalny offset: <b id="off-global-lbl">0 ms</b></span>
+              <input type="range" id="off-global" min="-5000" max="5000" step="50" />
+            </label>
+            <div class="btn-row">
+              <button class="btn ghost sm" id="btn-off-track-minus">Ten utwór -100 ms</button>
+              <span class="chip" id="off-track-lbl">Utwór: brak</span>
+              <button class="btn ghost sm" id="btn-off-track-plus">Ten utwór +100 ms</button>
+              <button class="btn ghost sm" id="btn-off-track-reset">Reset</button>
+            </div>
+            <hr class="sep" />
+            <h3>Globalne skróty klawiszowe</h3>
+            <label class="toggle-row">
+              <span>Włącz globalne skróty klawiszowe (domyślnie wyłączone)</span>
+              <input type="checkbox" id="hk-master-enabled" />
+            </label>
+            <div class="muted-note">Domyślne kombinacje używają <code>Ctrl+Shift+F9–F12</code>, aby nie blokować polskich znaków (AltGr: ś, ó, ń, ć, ą, ę, ł, ż, ź).</div>
+            <div class="hk-list" id="hk-fields">
+              <div class="hk-row">
+                <label class="hk-check"><input type="checkbox" id="hk-overlay-on" /><span>Overlay</span></label>
+                <input type="text" id="hk-overlay" placeholder="ctrl+shift+f9" />
+              </div>
+              <div class="hk-row">
+                <label class="hk-check"><input type="checkbox" id="hk-mini-on" /><span>Mini Player</span></label>
+                <input type="text" id="hk-mini" placeholder="ctrl+shift+f10" />
+              </div>
+              <div class="hk-row">
+                <label class="hk-check"><input type="checkbox" id="hk-toggle-rpc-on" /><span>Pauza RPC</span></label>
+                <input type="text" id="hk-toggle-rpc" placeholder="ctrl+shift+f11" />
+              </div>
+              <div class="hk-row">
+                <label class="hk-check"><input type="checkbox" id="hk-skip-on" /><span>Następny utwór</span></label>
+                <input type="text" id="hk-skip" placeholder="ctrl+shift+f12" />
+              </div>
+            </div>
+            <div id="hk-altgr-warn" class="warn-text hidden"></div>
+            <div id="hk-errors" class="error-text"></div>
+            <button class="btn secondary sm" id="btn-save-hotkeys">Zastosuj skróty</button>
+            <hr class="sep" />
+            <label class="toggle-row">
+              <span>Uruchamiaj wraz z systemem Windows</span>
+              <input type="checkbox" id="cfg-autostart" />
+            </label>
+            <div class="btn-row">
+              <button class="btn ghost sm" id="btn-rerun-wizard">Uruchom kreator ponownie</button>
+            </div>
+          </div>
+
+          <div class="panel-card glass diag-card">
+            <div class="panel-head">
+              <h3>Diagnostyka TX / ACK / SMTC / Okładki</h3>
+              <div class="btn-row">
+                <button class="btn secondary sm" id="btn-art-refresh">Odśwież okładkę</button>
+                <button class="btn ghost sm" id="btn-art-clear">Wyczyść cache okładek</button>
+                <button class="btn ghost sm" id="btn-diag-refresh">Odśwież</button>
+              </div>
+            </div>
+            <div class="diag-kpis">
+              <div><span>Okno 20 s:</span> <b id="diag-budget">0/5</b></div>
+              <div><span>Następny slot:</span> <b id="diag-next">wolny</b></div>
+              <div><span>IPC in_flight:</span> <b id="diag-inflight">nie</b></div>
+              <div><span>Pominięte wersy:</span> <b id="diag-dropped">0</b></div>
+              <div><span>Okładka UI:</span> <b id="diag-art-ui">brak</b></div>
+              <div><span>Okładka Discord:</span> <b id="diag-art-discord">brak</b></div>
+            </div>
+            <pre id="diag-logs" class="diag-logs">Ładowanie logów...</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar glass">
+      <div class="bb-left">
+        <div class="bb-cover">
+          <img id="bb-cover-img" alt="" />
+          <span>♪</span>
+        </div>
+        <div class="bb-meta">
+          <div class="bb-title" id="bb-title">Brak utworu</div>
+          <div class="bb-artist" id="bb-artist">Spotify SMTC</div>
+        </div>
+      </div>
+
+      <div class="bb-center">
+        <div class="bb-controls">
+          <button class="icon-btn" id="btn-prev" title="Poprzedni utwór">⏮</button>
+          <button class="play-btn" id="btn-play" title="Odtwórz / Pauza">▶</button>
+          <button class="icon-btn" id="btn-next" title="Następny utwór">⏭</button>
+        </div>
+        <div class="bb-progress">
+          <span id="bb-time-cur">0:00</span>
+          <input type="range" id="bb-seek" min="0" max="1000" value="0" />
+          <span id="bb-time-tot">0:00</span>
+        </div>
+      </div>
+
+      <div class="bb-right">
+        <div class="offset-pill" title="Szybki offset dla bieżącego utworu">
+          <button id="btn-quick-off-minus">−</button>
+          <span id="bb-offset">0.0s</span>
+          <button id="btn-quick-off-plus">+</button>
+        </div>
+        <select id="sleep-select" title="Sleep timer (SMTC Pause)">
+          <option value="off">Sleep: wył.</option>
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+          <option value="60">60 min</option>
+          <option value="end">Koniec utworu</option>
+          <option value="custom">Własna…</option>
+        </select>
+        <span class="badge hidden" id="sleep-badge"></span>
+        <button class="chip-btn" id="btn-quick-mini" title="Włącz / wyłącz Mini Player">Mini</button>
+        <button class="chip-btn" id="btn-quick-overlay" title="Włącz / wyłącz Overlay">Overlay</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop hidden" id="lrclib-modal">
+    <div class="modal glass">
+      <div class="modal-head">
+        <h3>Ręczne wyszukiwanie w LRCLIB</h3>
+        <button class="icon-btn" id="modal-close">✕</button>
+      </div>
+      <div class="modal-search">
+        <input type="text" id="lrclib-query" placeholder="Artysta Tytuł..." />
+        <button class="btn primary" id="btn-lrclib-go">Szukaj</button>
+      </div>
+      <div id="lrclib-results" class="lrclib-results"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="wizard-modal">
+    <div class="modal wizard-modal glass">
+      <div class="modal-head">
+        <div>
+          <h3 id="wiz-title">Kreator pierwszej konfiguracji</h3>
+          <div class="muted-note" id="wiz-step-lbl">Krok 1 z 5</div>
+        </div>
+        <button class="icon-btn" id="wiz-close" title="Zamknij kreator">✕</button>
+      </div>
+      <div class="wiz-progress"><i id="wiz-bar" style="width:20%"></i></div>
+
+      <div class="wiz-body">
+        <div class="wiz-step" data-step="1">
+          <p class="wiz-lead">Witaj w <b>LyricsRPC</b>! Przejdziemy szybko przez konfigurację statusu Discorda, wyglądu tekstu i opcjonalnych dodatków. Możesz przejść dalej nawet bez uruchomionego Spotify lub Discorda.</p>
+          <div class="env-check">
+            <div class="env-row" id="wiz-env-spotify">
+              <span class="env-icon">⏳</span>
+              <div>
+                <b>Desktopowy Spotify (Windows SMTC)</b>
+                <div class="muted-note" id="wiz-env-spotify-msg">Sprawdzanie sesji multimediów…</div>
+              </div>
+            </div>
+            <div class="env-row" id="wiz-env-discord">
+              <span class="env-icon">⏳</span>
+              <div>
+                <b>Discord IPC</b>
+                <div class="muted-note" id="wiz-env-discord-msg">Sprawdzanie połączenia…</div>
+              </div>
+            </div>
+          </div>
+          <div class="muted-note">Wskazówka: aplikacja działa w 100% bez wtyczek i bez modyfikowania Spotify.</div>
+        </div>
+
+        <div class="wiz-step hidden" data-step="2">
+          <p class="wiz-lead">Aby wyświetlać własny status z tekstem piosenki na Discordzie, utwórz aplikację w portalu deweloperów Discord:</p>
+          <ol class="wiz-ol">
+            <li>Otwórz Discord Developer Portal i kliknij <b>New Application</b> (np. „LyricsRPC”).</li>
+            <li>W zakładce <b>General Information</b> skopiuj pole <b>Application ID</b> (17–20 cyfr).</li>
+            <li>Wklej je poniżej (możesz też wyłączyć RPC lub uzupełnić ID później).</li>
+          </ol>
+          <div class="btn-row">
+            <button class="btn secondary sm" id="wiz-open-portal">Otwórz Discord Developer Portal</button>
+          </div>
+          <label class="field">
+            <span>Discord Application ID (clientId)</span>
+            <input type="text" id="wiz-client-id" placeholder="np. 123456789012345678" inputmode="numeric" />
+          </label>
+          <div id="wiz-cid-hint" class="muted-note"></div>
+          <label class="toggle-row">
+            <span>Wyłącz Discord RPC (używaj tylko okna / Mini / Overlay)</span>
+            <input type="checkbox" id="wiz-disable-rpc" />
+          </label>
+        </div>
+
+        <div class="wiz-step hidden" data-step="3">
+          <div class="panel-head">
+            <p class="wiz-lead">Zawartość statusu Discorda</p>
+            <button type="button" class="btn ghost sm" id="wiz-reset-discord-fmt">Przywróć domyślne</button>
+          </div>
+          <label class="field">
+            <span>Linia 1 (nagłówek „Słucha …”, <code>name</code>)</span>
+            <input type="text" id="wiz-fmt-name" placeholder="{song_name} — {lyrics}" />
+          </label>
+          <label class="field">
+            <span>Linia 2 (pogrubiona, <code>details</code>)</span>
+            <input type="text" id="wiz-fmt-details" placeholder="{song_name} — {song_author}" />
+          </label>
+          <label class="field">
+            <span>Linia 3 (tekst piosenki)</span>
+            <input type="text" id="wiz-fmt-state" placeholder="{lyrics}" />
+          </label>
+          <div class="var-chips" data-scope="wiz">
+            <button type="button" class="var-chip" data-tok="{song_name}"><code>{song_name}</code><span>tytuł</span></button>
+            <button type="button" class="var-chip" data-tok="{song_author}"><code>{song_author}</code><span>wykonawca</span></button>
+            <button type="button" class="var-chip" data-tok="{album}"><code>{album}</code><span>album</span></button>
+            <button type="button" class="var-chip" data-tok="{lyrics}"><code>{lyrics}</code><span>tekst</span></button>
+            <button type="button" class="var-chip" data-tok="{lyric_1}"><code>{lyric_1}</code><span>1. wers</span></button>
+          </div>
+          <div class="muted-note">Dłuższy tekst automatycznie dzieli się na dwie linie.</div>
+          <div class="discord-mock-wrap">
+            <div class="panel-head">
+              <span class="muted-note"><b>Podgląd karty</b></span>
+              <div class="segmented" id="wiz-preview-count-btns">
+                <button type="button" class="seg-btn" data-cnt="1">1 wers</button>
+                <button type="button" class="seg-btn active" data-cnt="2">2 wersy</button>
+              </div>
+            </div>
+            <div class="discord-card-mock" id="wiz-discord-card-preview">
+              <div class="dcm-head" id="wiz-dcm-name"></div>
+              <div class="dcm-details" id="wiz-dcm-details"></div>
+              <div class="dcm-state" id="wiz-dcm-state"></div>
+              <div class="dcm-large-text" id="wiz-dcm-large-text"></div>
+            </div>
+          </div>
+          <label class="field">
+            <span>Własny obrazek na Discordzie (opcjonalny URL / klucz assetu)</span>
+            <input type="text" id="wiz-custom-image" placeholder="Zostaw puste, aby używać automatycznych okładek HTTPS" />
+          </label>
+        </div>
+
+        <div class="wiz-step hidden" data-step="4">
+          <p class="wiz-lead">Zdecyduj, które dodatki chcesz włączyć. Nic nie jest wymuszane bez Twojej zgody.</p>
+          <label class="toggle-row">
+            <div>
+              <b>Autostart z systemem Windows</b>
+              <div class="muted-note">Uruchamia się cicho w zasobniku (tray) z flagą <code>--autostart</code>.</div>
+            </div>
+            <input type="checkbox" id="wiz-autostart" />
+          </label>
+          <label class="toggle-row">
+            <div>
+              <b>Mini Player</b>
+              <div class="muted-note">Kompaktowa pigułka zawsze na wierzchu z tekstem i sterowaniem.</div>
+            </div>
+            <input type="checkbox" id="wiz-mini" />
+          </label>
+          <label class="toggle-row">
+            <div>
+              <b>Desktop Lyrics Overlay</b>
+              <div class="muted-note">Przezroczysty tekst nad oknami i grami borderless (click-through po zablokowaniu).</div>
+            </div>
+            <input type="checkbox" id="wiz-overlay" />
+          </label>
+          <label class="toggle-row">
+            <div>
+              <b>Globalne skróty klawiszowe (domyślnie WYŁĄCZONE)</b>
+              <div class="muted-note">Bezpieczne kombinacje <code>Ctrl+Shift+F9–F12</code> (brak konfliktu z polskim AltGr). Możesz je włączyć teraz lub później w Ustawieniach → Skróty.</div>
+            </div>
+            <input type="checkbox" id="wiz-hotkeys" />
+          </label>
+        </div>
+
+        <div class="wiz-step hidden" data-step="5">
+          <p class="wiz-lead">Wszystko gotowe! Poniżej podgląd aktualnego stanu na żywo:</p>
+          <div class="wiz-summary">
+            <div class="wiz-art-wrap" id="wiz-art-wrap">
+              <img id="wiz-art-img" alt="Okładka" />
+              <span>♪</span>
+            </div>
+            <div class="wiz-sum-meta">
+              <div class="wiz-sum-title" id="wiz-sum-track">Brak odtwarzania</div>
+              <div class="muted-note" id="wiz-sum-lyric">Tekst: —</div>
+              <div class="muted-note" id="wiz-sum-artwork">Okładka: brak</div>
+              <div class="muted-note" id="wiz-sum-discord">Discord IPC: —</div>
+            </div>
+          </div>
+          <div class="muted-note">Kreator możesz zawsze uruchomić ponownie w <b>Ustawienia → Uruchom kreator ponownie</b>.</div>
+        </div>
+      </div>
+
+      <div class="wiz-foot">
+        <button class="btn ghost" id="wiz-prev">Wstecz</button>
+        <div class="btn-row">
+          <button class="btn ghost" id="wiz-skip">Pomiń</button>
+          <button class="btn primary" id="wiz-next">Dalej</button>
+          <button class="btn primary hidden" id="wiz-finish">Zakończ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/lyrics_sheet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

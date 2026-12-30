@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>LyricsRPC Mini Player</title>
+  <link rel="stylesheet" href="/mini.css" />
+</head>
+<body>
+  <div id="pill">
+    <div class="bg"></div>
+    <div class="rim"></div>
+    <div id="cover" title="Kliknij dwukrotnie, aby otworzyć LyricsRPC">
+      <span>♪</span>
+      <img alt="" />
+    </div>
+    <div id="txt">
+      <div id="track"><b>LyricsRPC</b><span></span></div>
+      <div id="lyric"></div>
+    </div>
+    <div class="controls">
+      <button id="prev" class="ctl" title="Poprzedni utwór">
+        <svg viewBox="0 0 24 24"><path d="M16 5.5v13l-9.5-6.5zM6 5.5H4v13h2z"/></svg>
+      </button>
+      <button id="toggle" class="ctl" title="Odtwórz / Pauza">
+        <svg viewBox="0 0 24 24">
+          <path id="g-play" d="M9 6.5v11l9-5.5z"/>
+          <path id="g-pause" d="M7.5 6.5h3.2v11H7.5zM13.3 6.5h3.2v11h-3.2z"/>
+        </svg>
+      </button>
+      <button id="next" class="ctl" title="Następny utwór">
+        <svg viewBox="0 0 24 24"><path d="M8 5.5v13l9.5-6.5zM18 5.5h2v13h-2z"/></svg>
+      </button>
+    </div>
+  </div>
+  <script src="/mini.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capability for main, mini player, and desktop overlay windows",
+  "windows": [
+    "main",
+    "mini",
+    "overlay"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-minimize",
+    "core:window:allow-unminimize",
+    "core:window:allow-set-focus",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-always-on-top",
+    "core:window:allow-set-ignore-cursor-events",
+    "core:window:allow-set-position",
+    "core:window:allow-set-size",
+    "core:webview:default",
+    "core:event:default",
+    "opener:default",
+    "autostart:allow-enable",
+    "autostart:allow-disable",
+    "autostart:allow-is-enabled",
+    "global-shortcut:default"
+  ]
+}
