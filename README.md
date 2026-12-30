@@ -19,7 +19,7 @@ Desktopowa aplikacja na Windows napisana w Ruście (Tauri 2). Odczytuje odtwarza
 - WebView2 *(instalator doinstaluje go sam, jeśli go brakuje)*
 
 ## Instalacja
-1. Pobierz `LyricsRPC_2.0.0_x64-setup.exe` z zakładki **Releases** (albo portable `LyricsRPC.exe`).
+1. Pobierz `LyricsRPC_2.0.0_x64-setup.exe` z zakładki **Releases** (albo portable `LyricsRPC_portable.exe`).
 2. Odpal instalator *(nie wymaga uprawnień administratora; przy komunikacie SmartScreen kliknij „Więcej informacji” → „Uruchom mimo to”)*.
 3. Przejdź krótki kreator przy pierwszym uruchomieniu (m.in. wpisanie `clientId` z Discord Developer Portal).
 4. Włącz dowolny kawałek na Spotify.
@@ -34,7 +34,7 @@ Wszystkie opcje (3 linie statusu, wygląd, okładki, offset, Overlay, Mini Playe
 - `{lyrics}` — aktualny tekst
 - `{lyric_1}` — pierwszy wers
 
-Plik ustawień zapisuje się w `%APPDATA%\com.fallenb0x.lyricsrpc\settings.json` (w wersji portable: obok `LyricsRPC.exe`).
+Plik ustawień zapisuje się w `%APPDATA%\com.fallenb0x.lyricsrpc\settings.json` (w wersji portable: obok `LyricsRPC_portable.exe`).
 
 ## Usuwanie
 Przez **Ustawienia Windows → Aplikacje → Zainstalowane aplikacje → LyricsRPC** lub poleceniem `uninstall.exe /S /DELETEAPPDATA` — usuwa też wpisy autostartu i zapisane dane.
